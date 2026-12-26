@@ -11,6 +11,12 @@
 
                 <div class="card-body p-4">
 
+                    @if (session('success'))
+                        <div class="alert alert-success small">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
                     @if ($errors->any())
                         <div class="alert alert-danger small">
                             <ul class="mb-0">
@@ -26,12 +32,12 @@
 
                         <div class="mb-3">
                             <label class="form-label">Name</label>
-                            <input type="text" name="name" class="form-control form-control-lg rounded-3" required>
+                            <input type="text" name="name" value="{{ old('name') }}" class="form-control form-control-lg rounded-3" required>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Email</label>
-                            <input type="email" name="email" class="form-control form-control-lg rounded-3" required>
+                            <input type="email" name="email" value="{{ old('email') }}" class="form-control form-control-lg rounded-3" required>
                         </div>
 
                         <div class="mb-3">
@@ -45,27 +51,18 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Role</label>
-                            <select name="role" class="form-select form-select-lg rounded-3" required>
-                                <option value="">Select Role</option>
-                                <option value="admin">Admin</option>
-                                <option value="user">User</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-3">
                             <label class="form-label">Gender</label>
                             <select name="gender" class="form-select form-select-lg rounded-3" required>
                                 <option value="">Select Gender</option>
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
-                                <option value="other">Other</option>
+                                <option value="male" {{ old('gender') === 'male' ? 'selected' : '' }}>Male</option>
+                                <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>Female</option>
+                                <option value="other" {{ old('gender') === 'other' ? 'selected' : '' }}>Other</option>
                             </select>
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label">Date of Birth</label>
-                            <input type="date" name="date_of_birth" class="form-control form-control-lg rounded-3" required>
+                            <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" class="form-control form-control-lg rounded-3" required>
                         </div>
 
                         <div class="d-grid">
@@ -75,6 +72,13 @@
                         </div>
 
                     </form>
+
+                    <div class="text-center mt-3">
+                        <small>
+                            Already have an account?
+                            <a href="{{ route('login') }}" class="text-decoration-none">Login</a>
+                        </small>
+                    </div>
 
                 </div>
             </div>

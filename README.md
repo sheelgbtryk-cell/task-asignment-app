@@ -1,59 +1,82 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Task Manager (Task Assignment App)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel 12 web application where an **admin** creates and assigns tasks to registered **users**, and users track their work through statuses, priorities and due dates — with optional file attachments.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Authentication** — register, login, logout (public registration always creates a regular `user`; admins are created through the seeder)
+- **Role-based dashboards**
+  - Admin: total users/tasks, pending / in-progress / completed / overdue counters, all tasks table
+  - User: own tasks only, status counters, one-click status update
+- **Task management (full CRUD)**
+  - Title, description, assignee, priority (`low` / `medium` / `high`), due date, status (`pending` / `in_progress` / `completed`)
+  - Optional attachment upload (PDF, JPG, PNG — max 2 MB), stored on the `public` disk
+  - Task detail page (`show`)
+  - Overdue highlighting when the due date has passed and the task is not completed
+- **Search & filters** — by keyword, status, priority and (admin only) assignee, with pagination
+- **Authorization** — a dedicated `TaskPolicy`:
+  - Only admins can create and delete tasks
+  - Admins can edit any task; assignees can edit/update the status of their own tasks
+  - Regular users cannot reassign tasks to someone else
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2+ / Laravel 12
+- SQLite (default, configured in `.env.example`)
+- Blade templates + Bootstrap 5 (CDN)
 
-## Learning Laravel
+## Setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+git clone https://github.com/sheelgbtryk-cell/task-asignment-app.git
+cd task-asignment-app
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+composer install
+cp .env.example .env
+php artisan key:generate
 
-## Laravel Sponsors
+# SQLite database file
+touch database/database.sqlite
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
 
-### Premium Partners
+Then open http://127.0.0.1:8000
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Demo accounts (from the seeder)
 
-## Contributing
+| Role  | Email              | Password   |
+|-------|--------------------|------------|
+| Admin | admin@example.com  | password   |
+| User  | ahmed@example.com  | password   |
+| User  | fatima@example.com | password   |
+| User  | ali@example.com    | password   |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+> Change these passwords after your first login in any real deployment.
 
-## Code of Conduct
+## Running tests
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan test
+```
 
-## Security Vulnerabilities
+## Project structure
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+app/
+  Http/Controllers/   AuthController, DashboardController, TaskController
+  Http/Requests/      StoreTaskRequest (admin only), UpdateTaskRequest (policy-based)
+  Models/             User (tasks relation), Task (status/priority/due_date, isOverdue())
+  Policies/           TaskPolicy — all task permissions in one place
+database/
+  migrations/         users, tasks + status/priority/due_date migration
+  seeders/            admin + demo users + sample tasks
+resources/views/
+  layouts/app         sidebar layout with flash messages
+  dashboard/          admin & user dashboards
+  tasks/              index (search/filter/pagination), create, edit, show
+  auth/               login & register
+routes/web.php        guest/auth groups, resource routes, tasks.status route
+```

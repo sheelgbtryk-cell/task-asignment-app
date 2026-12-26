@@ -6,9 +6,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreTaskRequest extends FormRequest
 {
+    /**
+     * Only admins can create and assign tasks.
+     */
     public function authorize(): bool
     {
-        return auth()->check(); 
+        return $this->user() !== null && $this->user()->role === 'admin';
     }
 
     public function rules(): array
@@ -17,6 +20,9 @@ class StoreTaskRequest extends FormRequest
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'assigned_to' => 'required|exists:users,id',
+            'status' => 'nullable|in:pending,in_progress,completed',
+            'priority' => 'nullable|in:low,medium,high',
+            'due_date' => 'nullable|date',
             'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ];
     }

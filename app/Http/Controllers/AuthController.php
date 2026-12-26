@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+
 class AuthController extends Controller
 {
     public function showRegister()
@@ -19,7 +20,6 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:8|confirmed',
-            'role' => 'required|in:admin,user',
             'gender' => 'required|in:male,female,other',
             'date_of_birth' => 'required|date|before:today',
         ]);
@@ -27,13 +27,15 @@ class AuthController extends Controller
         User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password), 
-            'role' => $request->role,
+            'password' => Hash::make($request->password),
+            // Role is never taken from the public form — everyone
+            // registers as a regular user. Admins are created via seeders.
+            'role' => 'user',
             'gender' => $request->gender,
             'date_of_birth' => $request->date_of_birth,
         ]);
 
-        return redirect()->route('login')->with('success', 'Registration successful');
+        return redirect()->route('login')->with('success', 'Registration successful. Please login.');
     }
 
     public function showLogin()
@@ -41,22 +43,23 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
- public function login(Request $request)
-{
-    $request->validate([
-        'email' => 'required|email',
-        'password' => 'required',
-    ]);
+    public function login(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
 
-    if (Auth::attempt($request->only('email', 'password'))) {
-        $request->session()->regenerate();
+        if (Auth::attempt($request->only('email', 'password'))) {
+            $request->session()->regenerate();
 
-        
-        return redirect()->route('dashboard');
+            return redirect()->route('dashboard');
+        }
+
+        return back()
+            ->withInput($request->only('email'))
+            ->with('error', 'Username or Password wrong');
     }
-
-    return back()->with('error', 'Username or Password wrong');
-}
 
     public function logout(Request $request)
     {
